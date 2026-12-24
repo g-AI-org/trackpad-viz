@@ -46,14 +46,14 @@ See every finger on your trackpad simultaneously — exact physical position, co
 ### Homebrew (macOS & Linux)
 
 ```sh
-brew tap g-ai-org/trackpad-viz https://github.com/g-AI-org/trackpad-viz.git
-brew install g-ai-org/trackpad-viz/trackpad-viz
+brew install g-ai-org/tools/trackpad-viz
 ```
 
-Or install directly from the formula URL:
+Or add the tap once and install by name:
 
 ```sh
-brew install --formula https://raw.githubusercontent.com/g-AI-org/trackpad-viz/main/Formula/trackpad-viz.rb
+brew tap g-ai-org/tools
+brew install trackpad-viz
 ```
 
 ### Arch Linux (`pacman`)
