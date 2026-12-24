@@ -56,12 +56,16 @@ brew tap g-ai-org/tools
 brew install trackpad-viz
 ```
 
+On **macOS**, this installs **`Trackpad Viz.app`** into `/Applications` (so it appears in Spotlight and your Applications list) and also links the `trackpad-viz` CLI command on your `PATH`.
+
+> **macOS first launch:** Release builds are ad-hoc signed rather than Apple-notarized. If macOS Gatekeeper blocks the first launch, approve it once in **System Settings → Privacy & Security → Open Anyway**.
+
 ### Arch Linux (`pacman`)
 
 Install the prebuilt Arch package directly from the latest GitHub release:
 
 ```sh
-sudo pacman -U https://github.com/g-AI-org/trackpad-viz/releases/latest/download/trackpad-viz-0.1.0-1-x86_64.pkg.tar.zst
+sudo pacman -U https://github.com/g-AI-org/trackpad-viz/releases/latest/download/trackpad-viz-0.1.1-1-x86_64.pkg.tar.zst
 ```
 
 Or build and install locally from the checked-in `PKGBUILD`:

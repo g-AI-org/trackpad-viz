@@ -376,6 +376,13 @@ void tv_macos_offscreen_destroy(void *ptr) {
     if (chars.length > 0) {
         key_char = (int32_t)[chars characterAtIndex:0];
     }
+    if ((event.modifierFlags & NSEventModifierFlagCommand) != 0) {
+        if (key_char == ',' && g_event_cb && g_rust_ctx) {
+            g_event_cb(g_rust_ctx, TV_EV_KEY, (int32_t)event.keyCode, ',', 0.0f, 0.0f);
+            [self setNeedsDisplay:YES];
+        }
+        return;
+    }
     if (g_event_cb && g_rust_ctx) {
         g_event_cb(g_rust_ctx, TV_EV_KEY, (int32_t)event.keyCode, key_char, 0.0f, 0.0f);
     }
@@ -407,10 +414,15 @@ void tv_macos_offscreen_destroy(void *ptr) {
 
 @end
 
-@interface TVWindowDelegate : NSObject <NSWindowDelegate>
+@interface TVWindowDelegate : NSObject <NSWindowDelegate, NSApplicationDelegate>
 @end
 
 @implementation TVWindowDelegate
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender {
+    (void)sender;
+    return YES;
+}
+
 - (void)windowWillClose:(NSNotification *)notification {
     (void)notification;
     if (g_event_cb && g_rust_ctx) {
@@ -497,16 +509,41 @@ int32_t tv_macos_run_window(
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
 
-        // Basic app menu so Cmd+Q works natively.
+        // Standard macOS App & Window menus so Cmd+Q, Cmd+H, Cmd+W, Cmd+M work natively.
         NSMenu *menubar = [[NSMenu alloc] init];
         NSMenuItem *appItem = [[NSMenuItem alloc] init];
         [menubar addItem:appItem];
-        NSMenu *appMenu = [[NSMenu alloc] init];
-        NSMenuItem *quitItem = [[NSMenuItem alloc] initWithTitle:@"Quit Trackpad Viz"
-                                                          action:@selector(terminate:)
-                                                   keyEquivalent:@"q"];
-        [appMenu addItem:quitItem];
+        NSMenu *appMenu = [[NSMenu alloc] initWithTitle:@"Trackpad Viz"];
+        [appMenu addItemWithTitle:@"Hide Trackpad Viz"
+                           action:@selector(hide:)
+                    keyEquivalent:@"h"];
+        NSMenuItem *hideOthers = [appMenu addItemWithTitle:@"Hide Others"
+                                                    action:@selector(hideOtherApplications:)
+                                             keyEquivalent:@"h"];
+        hideOthers.keyEquivalentModifierMask = NSEventModifierFlagOption | NSEventModifierFlagCommand;
+        [appMenu addItemWithTitle:@"Show All"
+                           action:@selector(unhideAllApplications:)
+                    keyEquivalent:@""];
+        [appMenu addItem:[NSMenuItem separatorItem]];
+        [appMenu addItemWithTitle:@"Quit Trackpad Viz"
+                           action:@selector(terminate:)
+                    keyEquivalent:@"q"];
         [appItem setSubmenu:appMenu];
+
+        NSMenuItem *windowItem = [[NSMenuItem alloc] init];
+        [menubar addItem:windowItem];
+        NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:@"Window"];
+        [windowMenu addItemWithTitle:@"Close"
+                              action:@selector(performClose:)
+                       keyEquivalent:@"w"];
+        [windowMenu addItemWithTitle:@"Minimize"
+                              action:@selector(performMiniaturize:)
+                       keyEquivalent:@"m"];
+        [windowMenu addItemWithTitle:@"Zoom"
+                              action:@selector(performZoom:)
+                       keyEquivalent:@""];
+        [windowItem setSubmenu:windowMenu];
+        [NSApp setWindowsMenu:windowMenu];
         [NSApp setMainMenu:menubar];
 
         NSOpenGLPixelFormatAttribute attrs[] = {
@@ -538,6 +575,7 @@ int32_t tv_macos_run_window(
 
         TVWindowDelegate *delegate = [[TVWindowDelegate alloc] init];
         g_delegate = delegate;
+        NSApp.delegate = delegate;
         win.delegate = delegate;
 
         TVGLView *view = [[TVGLView alloc] initWithFrame:frame pixelFormat:pf];

@@ -41,22 +41,35 @@ jobs:
           name: arch-x86_64
           path: dist/*.pkg.tar.zst
 
-  macos-arm64:
+  macos-universal:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
       - run: cargo test --locked
-      - run: cargo build --locked --release
-      - name: Package macOS binary
+      - run: cargo build --locked --release --target aarch64-apple-darwin
+      - run: cargo build --locked --release --target x86_64-apple-darwin
+      - name: Package universal macOS Trackpad Viz.app
         run: |
           TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
           mkdir -p dist
-          tar -czf "dist/trackpad-viz-${TAG}-aarch64-apple-darwin.tar.gz" -C target/release trackpad-viz
-      - uses: actions/upload-artifact@v4
+          scripts/build-macos-app.sh \
+            target/aarch64-apple-darwin/release/trackpad-viz \
+            target/x86_64-apple-darwin/release/trackpad-viz \
+            "${VER}" dist
+          ditto -c -k --sequesterRsrc --keepParent \
+            "dist/Trackpad Viz.app" \
+            "dist/trackpad-viz-${TAG}-macos-universal.zip"
+          rm -rf "dist/Trackpad Viz.app"
+          ls -lh dist/
+      - name: Upload macOS app bundle
+        uses: actions/upload-artifact@v4
         with:
-          name: macos-arm64
-          path: dist/*.tar.gz
+          name: macos-universal
+          path: dist/*.zip
 
   linux-x86_64:
     runs-on: ubuntu-latest
@@ -82,7 +95,7 @@ jobs:
           path: dist/*.tar.gz
 
   publish:
-    needs: [arch-pkg, macos-arm64, linux-x86_64]
+    needs: [arch-pkg, macos-universal, linux-x86_64]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

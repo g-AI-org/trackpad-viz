@@ -54,7 +54,7 @@ pub enum ParseOutcome {
 
 pub fn usage() -> &'static str {
     "\
-trackpad-viz — Linux iGPU trackpad multi-touch finger visualizer
+trackpad-viz — GPU-accelerated multi-touch trackpad finger visualizer
 
 USAGE:
     trackpad-viz [OPTIONS]
@@ -220,6 +220,7 @@ where
             "--allow-software-renderer" => cfg.allow_software_renderer = true,
             "--no-trails" => cfg.show_trails = Some(false),
             "--no-grid" => cfg.show_grid = Some(false),
+            psn if psn.starts_with("-psn_") => {}
             _ => return Err(format!("unknown argument: {arg}")),
         }
     }
@@ -273,6 +274,14 @@ mod tests {
             }
             ParseOutcome::Help => panic!("unexpected help"),
         }
+    }
+
+    #[test]
+    fn ignores_macos_launchservices_psn_arg() {
+        assert_eq!(
+            parse_args(["-psn_0_123456"]),
+            Ok(ParseOutcome::Run(Config::default()))
+        );
     }
 
     #[test]
