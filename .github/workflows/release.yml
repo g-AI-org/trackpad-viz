@@ -42,7 +42,9 @@ jobs:
           path: dist/*.pkg.tar.zst
 
   macos-universal:
-    runs-on: macos-15
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

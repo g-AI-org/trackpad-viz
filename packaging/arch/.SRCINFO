@@ -1,6 +1,6 @@
 pkgbase = trackpad-viz
 	pkgdesc = Simple GPU-accelerated multi-touch trackpad finger visualizer for Linux and macOS
-	pkgver = 0.1.0
+	pkgver = 0.1.1
 	pkgrel = 1
 	url = https://github.com/g-AI-org/trackpad-viz
 	arch = x86_64
@@ -12,7 +12,7 @@ pkgbase = trackpad-viz
 	depends = wayland
 	depends = libglvnd
 	depends = mesa
-	source = trackpad-viz-0.1.0.tar.gz::https://github.com/g-AI-org/trackpad-viz/archive/refs/tags/v0.1.0.tar.gz
-	sha256sums = 6090301f03272b12b9a971f7ff6674722645e4991714bf771b210e000211fc4c
+	source = trackpad-viz-0.1.1.tar.gz::https://github.com/g-AI-org/trackpad-viz/archive/refs/tags/v0.1.1.tar.gz
+	sha256sums = f8a925689a295a7f448b8d28119940440b9b0b6641aaad51bb7e4a84410f126d
 
 pkgname = trackpad-viz
