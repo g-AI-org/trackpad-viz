@@ -2,7 +2,7 @@ class TrackpadViz < Formula
   desc "Simple GPU-accelerated multi-touch trackpad finger visualizer for Linux and macOS"
   homepage "https://github.com/g-AI-org/trackpad-viz"
   url "https://github.com/g-AI-org/trackpad-viz/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "PENDING_TAG_SHA256"
+  sha256 "6090301f03272b12b9a971f7ff6674722645e4991714bf771b210e000211fc4c"
   license "AGPL-3.0-only"
   head "https://github.com/g-AI-org/trackpad-viz.git", branch: "main"
 
