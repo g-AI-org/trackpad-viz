@@ -1,0 +1,45 @@
+# Maintainer: g-AI-org <https://github.com/g-AI-org/trackpad-viz>
+pkgname=trackpad-viz
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Simple GPU-accelerated multi-touch trackpad finger visualizer for Linux and macOS"
+arch=('x86_64' 'aarch64')
+url="https://github.com/g-AI-org/trackpad-viz"
+license=('AGPL-3.0-only' 'OFL-1.1')
+depends=('wayland' 'libglvnd' 'mesa')
+makedepends=('cargo' 'pkgconf')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/g-AI-org/trackpad-viz/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('PENDING_TAG_SHA256')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  install -Dm755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm644 "packaging/linux/${pkgname}.desktop" \
+    "${pkgdir}/usr/share/applications/${pkgname}.desktop"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 NOTICE "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE"
+  install -Dm644 assets/fonts/OFL-AtkinsonHyperlegibleNext.txt \
+    "${pkgdir}/usr/share/licenses/${pkgname}/OFL-AtkinsonHyperlegibleNext.txt"
+  install -Dm644 assets/fonts/OFL-AtkinsonHyperlegibleMono.txt \
+    "${pkgdir}/usr/share/licenses/${pkgname}/OFL-AtkinsonHyperlegibleMono.txt"
+}

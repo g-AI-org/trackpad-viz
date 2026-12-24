@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Trackpad Viz
+Comment=Real-time GPU multi-touch trackpad finger visualizer
+Exec=trackpad-viz
+Terminal=false
+Categories=Utility;HardwareSettings;
+Keywords=trackpad;touchpad;multitouch;fingers;evdev;gpu;
+StartupNotify=false

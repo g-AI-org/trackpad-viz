@@ -1,0 +1,8 @@
+trackpad-viz source code is licensed under the GNU Affero General Public License
+version 3.0 only; see LICENSE.
+
+Third-party typography assets:
+- Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono are copyright the
+  Braille Institute of America, Inc. and licensed under the SIL Open Font
+  License 1.1. The font files and full license texts are included in
+  assets/fonts/.

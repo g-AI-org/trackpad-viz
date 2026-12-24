@@ -1,0 +1,38 @@
+[package]
+name = "trackpad-viz"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/g-AI-org/trackpad-viz"
+description = "Simple GPU-accelerated multi-touch trackpad finger visualizer for Linux and macOS"
+readme = "README.md"
+keywords = ["trackpad", "touchpad", "multitouch", "evdev", "wayland"]
+categories = ["visualization", "hardware-support"]
+
+[lib]
+name = "trackpad_viz"
+path = "src/lib.rs"
+
+[[bin]]
+name = "trackpad-viz"
+path = "src/main.rs"
+
+[dependencies]
+ab_glyph = "0.2"
+glow = "0.16"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+khronos-egl = { version = "6.0", features = ["static"] }
+libc = "0.2"
+wayland-client = { version = "0.31", features = ["system"] }
+wayland-protocols = { version = "0.32", features = ["client", "unstable"] }
+wayland-sys = { version = "0.31", features = ["client", "egl"] }
+
+[target.'cfg(target_os = "macos")'.build-dependencies]
+cc = "1.1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
